@@ -32,7 +32,7 @@ io.on('connection', (socket) => {
       let sortedAnswers = [...playerAnswers].sort((a, b) => a.time - b.time);
       io.emit('copyAnswersToClient', `${sortedAnswers[0].name}|${sortedAnswers[0].answer}|${((sortedAnswers[0]).time/1000).toFixed(2)}\n${sortedAnswers[1].name}|${sortedAnswers[1].answer}|${((sortedAnswers[1]).time/1000).toFixed(2)}\n${sortedAnswers[2].name}|${sortedAnswers[2].answer}|${((sortedAnswers[2]).time/1000).toFixed(2)}\n${sortedAnswers[3].name}|${sortedAnswers[3].answer}|${((sortedAnswers[3]).time/1000).toFixed(2)}\n`);
     }
-    else io.emit('copyAnswersToClient', `${playerAnswers[0].name}|${playerAnswers[0].answer}|${((playerAnswers[0]).time/1000).toFixed(2)}\n${playerAnswers[1].name}|${playerAnswers[1].answer}|${((playerAnswers[1]).time/1000).toFixed(2)}\n${playerAnswers[2].name}|${playerAnswers[2].answer}|${((playerAnswers[2]).time/1000).toFixed(2)}\n${playerAnswers[3].name}|${playerAnswers[3].answer}|${((playerAnswers[3]).time/1000).toFixed(2)}\n`);
+    else io.emit('copyAnswersToClient', `${playerAnswers[0].name}|${playerAnswers[0].answer}\n${playerAnswers[1].name}|${playerAnswers[1].answer}\n${playerAnswers[2].name}|${playerAnswers[2].answer}\n${playerAnswers[3].name}|${playerAnswers[3].answer}\n`);
   })
   socket.on('startTime',(time,round)=>{
     playerAnswers.forEach(player=>{

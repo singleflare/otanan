@@ -50,4 +50,11 @@ io.on('connection', (socket) => {
     io.emit('updatePlayerNameToClient',playerAnswers)
     console.log(playerAnswers)
   })
+  socket.on('resetTime',()=>{
+    playerAnswers.forEach(player=>{
+      player.answer=''
+      player.time=0
+    })
+    io.emit('resetTimePlayer')
+  })
 });

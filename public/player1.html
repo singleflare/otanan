@@ -90,6 +90,13 @@
       playerName = data[0].name
       $('#name').text(playerName)
     })
+    socket.on('resetTimePlayer', () => {
+      clearInterval(timeInterval)
+      $('#playerAnsText').val('')
+      $('#playerAns,#playerAnsText').prop('disabled', true)
+      timeCountup = 0
+      $('#time').text((timeCountup / 1000).toFixed(2))
+    })
   </script>
 </body>
 

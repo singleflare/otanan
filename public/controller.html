@@ -127,6 +127,9 @@
     $('#copy3ColAnswers').click(() => {
       socket.emit('copyAnswers', 'tt')
     })
+    $('#reset').click(() => {
+      socket.emit('resetTime')
+    })
 
     socket.on('updatePlayerNameToClient', (data) => {
       $('#p1Name').text(data[0].name)

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Olympia Tân An - Điều khiển</title>
+</head>
+
+<!-- <body style='background: black;background-image:url("nen.png");background-size:auto;background-repeat:no-repeat;'> -->
+
+<body style='background: black;'>
+  <style>
+    * {
+      color: white;
+      font-size: 25px;
+      text-shadow: 0px 0px 3px black;
+    }
+
+    button {
+      cursor: pointer;
+      background: green;
+      border-radius: 5px;
+      border: none;
+      margin: 5px;
+      padding: 20px;
+    }
+
+    input {
+      color: black;
+      text-shadow: none;
+      height: 70px;
+    }
+
+    .controlLabel {
+      font-weight: bold;
+      text-align: center;
+    }
+
+    .flexContainer {
+      display: flex;
+      justify-content: space-between;
+      flex-direction: column;
+    }
+
+    .flexContainer .controlArea,
+    .flexContainer button,
+    .flexContainer input {
+      flex: 1;
+    }
+  </style>
+  <div class='flexContainer'>
+    <div class='controlArea'>
+      <div class='flexContainer' style='flex-direction: row;'>
+        <input type='text' placeholder='Tên thí sinh 1' id='p1NameInput'>
+      </div>
+      <div class='flexContainer' style='flex-direction: row;'>
+        <input type='text' placeholder='Tên thí sinh 2' id='p2NameInput'>
+      </div>
+      <div class='flexContainer' style='flex-direction: row;'>
+        <input type='text' placeholder='Tên thí sinh 3' id='p3NameInput'>
+      </div>
+      <div class='flexContainer' style='flex-direction: row;'>
+        <input type='text' placeholder='Tên thí sinh 4' id='p4NameInput'>
+      </div>
+      <div class='flexContainer' style='flex-direction: row;'>
+        <button id='savePlayer'>Lưu tên</button>
+      </div>
+      <div class='flexContainer' style='flex-direction: row;'>
+        <button id='15svcnv'>15s VCNV</button>
+        <button id='20stt'>20s TT</button>
+        <button id='30stt'>30s TT</button>
+        <button id='reset'>Dừng</button>
+      </div>
+    </div>
+    <div class='controlArea'>
+      <div class='flexContainer' style='flex-direction: row;'>
+        <button id='copy2ColAnswers'>Copy đáp án VCNV</button>
+        <button id='copy3ColAnswers'>Copy đáp án TT</button>
+      </div>
+      <table style='width:100%'>
+        <tbody>
+          <tr>
+            <td id='p1Name'>Thí sinh 1</td>
+            <td id='p1Answer'>Đáp án 1</td>
+            <td id='p1Time'>0.00</td>
+          </tr>
+          <tr>
+            <td id='p2Name'>Thí sinh 2</td>
+            <td id='p2Answer'>Đáp án 2</td>
+            <td id='p2Time'>0.00</td>
+          </tr>
+          <tr>
+            <td id='p3Name'>Thí sinh 3</td>
+            <td id='p3Answer'>Đáp án 3</td>
+            <td id='p3Time'>0.00</td>
+          </tr>
+          <tr>
+            <td id='p4Name'>Thí sinh 4</td>
+            <td id='p4Answer'>Đáp án 4</td>
+            <td id='p4Time'>0.00</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="https://code.jquery.com/jquery-4.0.0.min.js"
+    integrity="sha256-OaVG6prZf4v69dPg6PhVattBXkcOWQB62pdZ3ORyrao=" crossorigin="anonymous"></script>
+  <script>
+    const socket = io();
+    $('#savePlayer').click(() => {
+      socket.emit('updatePlayerNameToServer', [$('#p1NameInput').val(), $('#p2NameInput').val(), $('#p3NameInput').val(), $('#p4NameInput').val()])
+    })
+    $('#15svcnv').click(() => {
+      socket.emit('startTime', 15, 'vcnv')
+    })
+    $('#20stt').click(() => {
+      socket.emit('startTime', 20, 'tt')
+    })
+    $('#30stt').click(() => {
+      socket.emit('startTime', 30, 'tt')
+    })
+    $('#copy2ColAnswers').click(() => {
+      socket.emit('copyAnswers', 'vcnv')
+    })
+    $('#copy3ColAnswers').click(() => {
+      socket.emit('copyAnswers', 'tt')
+    })
+
+    socket.on('updatePlayerNameToClient', (data) => {
+      $('#p1Name').text(data[0].name)
+      $('#p2Name').text(data[1].name)
+      $('#p3Name').text(data[2].name)
+      $('#p4Name').text(data[3].name)
+    })
+    socket.on('updateAnswersToClient', (data) => {
+      $('#p1Name').text(data[0].name)
+      $('#p2Name').text(data[1].name)
+      $('#p3Name').text(data[2].name)
+      $('#p4Name').text(data[3].name)
+      $('#p1Answer').text(data[0].answer)
+      $('#p2Answer').text(data[1].answer)
+      $('#p3Answer').text(data[2].answer)
+      $('#p4Answer').text(data[3].answer)
+      $('#p1Time').text((data[0].time / 1000).toFixed(2))
+      $('#p2Time').text((data[1].time / 1000).toFixed(2))
+      $('#p3Time').text((data[2].time / 1000).toFixed(2))
+      $('#p4Time').text((data[3].time / 1000).toFixed(2))
+    })
+    socket.on('copyAnswersToClient', (data) => {
+      navigator.clipboard.writeText(data)
+    })
+  </script>
+</body>
+
+</html>

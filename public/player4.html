@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Olympia Tân An - Người chơi 4</title>
+</head>
+
+<!-- <body style='background: black;background-image:url("nen.png");background-size:auto;background-repeat:no-repeat;'> -->
+
+<body style='background: black;'>
+  <style>
+    * {
+      color: white;
+      font-size: 40px;
+      font-family: 'Arial';
+    }
+
+    button {
+      cursor: pointer;
+      background: green;
+      border-radius: 5px;
+      border: none;
+      margin: 5px;
+      padding: 20px;
+    }
+
+    button:disabled {
+      background: gray;
+    }
+
+    input {
+      color: black;
+      text-shadow: none;
+      height: 70px;
+    }
+
+    .flexContainer {
+      display: flex;
+      justify-content: space-between;
+      flex-direction: row;
+    }
+  </style>
+  <div class='flexContainer' style='margin-bottom: 20px;'>
+    <span id='name'>NC4</span>
+    <span id='time'>0.00</span>
+  </div>
+  <div class='flexContainer'>
+    <div id='ansAnswered'></div>
+    <div id='timeTimed'></div>
+  </div>
+  <div class='flexContainer' style='margin-bottom: 20px;'>
+    <input type='text' style='flex:1' placeholder='Nhập đáp án' id='playerAnsText' disabled>
+  </div>
+  <div class='flexContainer'>
+    <button id='playerAns' style='flex:1' disabled>Gửi</button>
+  </div>
+  <div class='flexContainer'>
+    <div>Khi chưa hết thời gian trả lời, bạn vẫn có thể sửa đáp án sau khi bấm nút "Gửi".</div>
+  </div>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="https://code.jquery.com/jquery-4.0.0.min.js"
+    integrity="sha256-OaVG6prZf4v69dPg6PhVattBXkcOWQB62pdZ3ORyrao=" crossorigin="anonymous"></script>
+  <script>
+    const socket = io();
+    let timeInterval, timeCountup, playerName
+    $('#playerAns').click(() => {
+      socket.emit('playerAnswer', { playerIndex: 3, playerTime: timeCountup, playerAns: $('#playerAnsText').val().toUpperCase() })
+      $('#ansAnswered').text('Đáp án ghi nhận: ' + $('#playerAnsText').val().toUpperCase())
+      $('#timeTimed').text('Thời gian: ' + (timeCountup / 1000).toFixed(2) + 's')
+    })
+    socket.on('startTimePlayer', (round, time) => {
+      $('#playerAnsText').val('')
+      $('#playerAns,#playerAnsText').prop('disabled', false)
+      let newTime = time * 1000
+      timeCountup = 0
+      $('#time').text(timeCountup)
+      timeInterval = setInterval(() => {
+        timeCountup += 10
+        $('#time').text((timeCountup / 1000).toFixed(2))
+        if (timeCountup == newTime) {
+          clearInterval(timeInterval)
+          $('#playerAnsText').val('')
+          $('#playerAns,#playerAnsText').prop('disabled', true)
+        }
+      }, 10)
+    })
+    socket.on('updatePlayerNameToClient', (data) => {
+      playerName = data[3].name
+      $('#name').text(playerName)
+    })
+  </script>
+</body>
+
+</html>

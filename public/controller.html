@@ -65,6 +65,7 @@
       </div>
       <div class='flexContainer' style='flex-direction: row;'>
         <button id='savePlayer'>Lưu tên</button>
+        <button id='deletePlayer'>Xóa tên</button>
       </div>
       <div class='flexContainer' style='flex-direction: row;'>
         <button id='15svcnv'>15s VCNV</button>
@@ -82,23 +83,23 @@
         <tbody>
           <tr>
             <td id='p1Name'>Thí sinh 1</td>
-            <td id='p1Answer'>Đáp án 1</td>
-            <td id='p1Time'>0.00</td>
+            <td id='p1Answer'>-</td>
+            <td id='p1Time'>-</td>
           </tr>
           <tr>
             <td id='p2Name'>Thí sinh 2</td>
-            <td id='p2Answer'>Đáp án 2</td>
-            <td id='p2Time'>0.00</td>
+            <td id='p2Answer'>-</td>
+            <td id='p2Time'>-</td>
           </tr>
           <tr>
             <td id='p3Name'>Thí sinh 3</td>
-            <td id='p3Answer'>Đáp án 3</td>
-            <td id='p3Time'>0.00</td>
+            <td id='p3Answer'>-</td>
+            <td id='p3Time'>-</td>
           </tr>
           <tr>
             <td id='p4Name'>Thí sinh 4</td>
-            <td id='p4Answer'>Đáp án 4</td>
-            <td id='p4Time'>0.00</td>
+            <td id='p4Answer'>-</td>
+            <td id='p4Time'>-</td>
           </tr>
         </tbody>
       </table>
@@ -109,17 +110,40 @@
     integrity="sha256-OaVG6prZf4v69dPg6PhVattBXkcOWQB62pdZ3ORyrao=" crossorigin="anonymous"></script>
   <script>
     const socket = io();
+    function countupTime() {
+      let newTime = time * 1000
+      timeCountup = 0
+      $('#time').text(timeCountup)
+      timeInterval = setInterval(() => {
+        timeCountup += 10
+        $('#time').text((timeCountup / 1000).toFixed(2))
+        if (timeCountup == newTime) {
+          clearInterval(timeInterval)
+          $('#time').val('')
+        }
+      }, 10)
+    }
+    function resetAns() {
+      $('#p1Answer, #p2Answer, #p3Answer, #p4Answer, #p1Time, #p2Time, #p3Time, #p4Time').text('-')
+    }
     $('#savePlayer').click(() => {
       socket.emit('updatePlayerNameToServer', [$('#p1NameInput').val(), $('#p2NameInput').val(), $('#p3NameInput').val(), $('#p4NameInput').val()])
     })
+    $('#deletePlayer').click(() => {
+      socket.emit('updatePlayerNameToServer', ['', '', '', ''])
+      $('#p1NameInput, #p2NameInput, #p3NameInput, #p4NameInput').val('')
+    })
     $('#15svcnv').click(() => {
       socket.emit('startTime', 15, 'vcnv')
+      resetAns()
     })
     $('#20stt').click(() => {
       socket.emit('startTime', 20, 'tt')
+      resetAns()
     })
     $('#30stt').click(() => {
       socket.emit('startTime', 30, 'tt')
+      resetAns()
     })
     $('#copy2ColAnswers').click(() => {
       socket.emit('copyAnswers', 'vcnv')

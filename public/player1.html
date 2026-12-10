@@ -42,14 +42,10 @@
       flex-direction: row;
     }
   </style>
-  <div class='flexContainer' style='margin-bottom: 20px;'>
-    <span id='name'>NC1</span>
-    <span id='time'>0.00</span>
-  </div>
-  <div class='flexContainer'>
-    <div id='ansAnswered'></div>
-    <div id='timeTimed'></div>
-  </div>
+  <div id='name'>Tên người chơi</div>
+  <div id='time'>Thời gian</div>
+  <div id='ansAnswered'></div>
+  <div id='timeTimed'></div>
   <div class='flexContainer' style='margin-bottom: 20px;'>
     <input type='text' style='flex:1' placeholder='Nhập đáp án' id='playerAnsText' disabled>
   </div>
@@ -60,42 +56,18 @@
     <div>Khi chưa hết thời gian trả lời, bạn vẫn có thể sửa đáp án sau khi bấm nút "Gửi".</div>
   </div>
   <script src="/socket.io/socket.io.js"></script>
+  <script src='playerGeneral.js'></script>
   <script src="https://code.jquery.com/jquery-4.0.0.min.js"
     integrity="sha256-OaVG6prZf4v69dPg6PhVattBXkcOWQB62pdZ3ORyrao=" crossorigin="anonymous"></script>
   <script>
-    const socket = io();
-    let timeInterval, timeCountup, playerName
-    $('#playerAns').click(() => {
-      socket.emit('playerAnswer', { playerIndex: 0, playerTime: timeCountup, playerAns: $('#playerAnsText').val().toUpperCase() })
-      $('#ansAnswered').text('Đáp án ghi nhận: ' + $('#playerAnsText').val().toUpperCase())
-      $('#timeTimed').text('Thời gian: ' + (timeCountup / 1000).toFixed(2) + 's')
-    })
-    socket.on('startTimePlayer', (round, time) => {
-      $('#playerAnsText').val('')
-      $('#playerAns,#playerAnsText').prop('disabled', false)
-      let newTime = time * 1000
-      timeCountup = 0
-      $('#time').text(timeCountup)
-      timeInterval = setInterval(() => {
-        timeCountup += 10
-        $('#time').text((timeCountup / 1000).toFixed(2))
-        if (timeCountup == newTime) {
-          clearInterval(timeInterval)
-          $('#playerAnsText').val('')
-          $('#playerAns,#playerAnsText').prop('disabled', true)
-        }
-      }, 10)
+    let playerIndex = 0
+    $('#playerAns').click(() => submitAnswer(playerIndex, timeCountup, $('#playerAnsText').val().toUpperCase()))
+    $(document).keypress((e) => {
+      if (e.which == 13) submitAnswer(playerIndex, timeCountup, $('#playerAnsText').val().toUpperCase())
     })
     socket.on('updatePlayerNameToClient', (data) => {
-      playerName = data[0].name
+      playerName = data[playerIndex].name
       $('#name').text(playerName)
-    })
-    socket.on('resetTimePlayer', () => {
-      clearInterval(timeInterval)
-      $('#playerAnsText').val('')
-      $('#playerAns,#playerAnsText').prop('disabled', true)
-      timeCountup = 0
-      $('#time').text((timeCountup / 1000).toFixed(2))
     })
   </script>
 </body>
